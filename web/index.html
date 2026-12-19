@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://get.geojs.io; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Unmasked: see what every website knows about you</title>
+  <meta name="description" content="Open it and see what any website learns about you in one second: your area, your phone model, your battery, your graphics chip and a fingerprint that follows you even in private mode. Nothing is uploaded.">
+  <meta name="theme-color" content="#07090d">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://claniel.github.io/Unmasked/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://claniel.github.io/Unmasked/">
+  <meta property="og:title" content="Unmasked: what does this website know about you?">
+  <meta property="og:description" content="Your area, your phone, your battery and a fingerprint that follows you in private mode. See it in one second. Nothing is uploaded.">
+  <meta property="og:image" content="https://claniel.github.io/Unmasked/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-state="loading">
+  <a class="skip" href="#results">Skip to results</a>
+  <header class="hero">
+    <div class="scanline" aria-hidden="true"></div>
+    <p class="eyebrow">🕵️ Unmasked</p>
+    <h1>This page already knows a lot about you.</h1>
+    <p class="lead">It found <strong id="found">…</strong> things in <strong id="elapsed">…</strong>, without asking. Every website you open can do the same.</p>
+    <ul class="highlights" id="highlights" aria-label="The most revealing details" hidden></ul>
+    <div class="score-wrap">
+      <div class="score" id="score" role="img" aria-labelledby="scoreLabel">
+        <span id="scoreValue">0</span><small>/100</small>
+      </div>
+      <div>
+        <p class="score-label" id="scoreLabel">Scanning…</p>
+        <p class="score-note">How much your browser gives away. Lower is better.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="#results">See what it found ↓</a>
+      <button class="btn" type="button" data-share>Share with a friend</button>
+    </div>
+    <p class="promise">🔒 Nothing here is saved or uploaded. Everything runs on your device.</p>
+  </header>
+
+  <main>
+    <div id="results" class="results" aria-live="polite"></div>
+
+    <section class="group live" aria-labelledby="live-title">
+      <h2 id="live-title">What this page noticed while you were here</h2>
+      <p class="sub">Any website can watch this. Try copying some text, switching tabs or scrolling.</p>
+      <div class="stats">
+        <div><strong id="statTime">0s</strong><span>on this page</span></div>
+        <div><strong id="statPointer">0</strong><span>moves and taps</span></div>
+        <div><strong id="statScroll">0%</strong><span>scrolled</span></div>
+        <div><strong id="statTabs">0</strong><span>times you left</span></div>
+      </div>
+      <ol class="feed" id="feed" aria-label="Live activity log"></ol>
+    </section>
+
+    <section class="group protect" aria-labelledby="protect-title">
+      <h2 id="protect-title">How to give away less</h2>
+      <ol class="steps">
+        <li><strong>Use a privacy browser.</strong> <a href="https://www.mozilla.org/firefox/" rel="noopener">Firefox</a>, <a href="https://brave.com/" rel="noopener">Brave</a> or <a href="https://mullvad.net/browser" rel="noopener">Mullvad Browser</a> hide many of these details. <a href="https://www.torproject.org/" rel="noopener">Tor Browser</a> hides almost all of them.</li>
+        <li><strong>Block trackers.</strong> Install <a href="https://ublockorigin.com/" rel="noopener">uBlock Origin</a>. Most fingerprinting scripts come from ad and tracking companies.</li>
+        <li><strong>Hide your IP.</strong> A trustworthy VPN or Tor stops sites from seeing your real city and internet provider.</li>
+        <li><strong>Say no to permissions.</strong> Only allow location, camera, microphone and notifications on sites you really trust.</li>
+        <li><strong>Check again.</strong> Open this page in your new setup or a private window and compare your score and fingerprint ID.</li>
+      </ol>
+      <div class="actions">
+        <button class="btn primary" type="button" data-share>Share Unmasked</button>
+        <a class="btn" href="https://github.com/Claniel/Unmasked" rel="noopener">⭐ Star it on GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Unmasked is free and open source. It has no server, no cookies and no analytics. The only request it can make is the IP lookup, and only when you tap it.</p>
+    <p>More free privacy tools: <a href="https://claniel.github.io/PostSafe/" rel="noopener">PostSafe</a> (check a photo before you post it) · <a href="https://claniel.github.io/StealthPixAI/" rel="noopener">StealthPixAI</a> (hide a secret message in an image)</p>
+    <p><a href="https://github.com/Claniel/Unmasked" rel="noopener">Source code</a> · <a href="https://github.com/Claniel/Unmasked/blob/main/PRIVACY.md" rel="noopener">Privacy</a> · MIT license</p>
+  </footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

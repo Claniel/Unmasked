@@ -1,0 +1,32 @@
+name: Something looks wrong
+description: A card shows a wrong or messy value, or misses something
+labels: [detection]
+body:
+  - type: input
+    id: card
+    attributes:
+      label: Which card?
+      placeholder: e.g. Your device, Your graphics chip
+    validations:
+      required: true
+  - type: input
+    id: shown
+    attributes:
+      label: What did it show?
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: What should it say?
+      placeholder: e.g. Samsung Galaxy A55
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Device and browser
+      placeholder: e.g. Pixel 9, Chrome 131
+  - type: markdown
+    attributes:
+      value: Please do not paste your IP address, fingerprint ID or anything else that identifies you.

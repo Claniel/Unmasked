@@ -1,0 +1,29 @@
+# Privacy
+
+Unmasked is a page that shows you what websites can learn about you. It would be strange if it collected anything itself, so it does not.
+
+## What Unmasked collects
+
+**Nothing.** There is no server, no account, no analytics, no cookies, no localStorage and no IndexedDB. Everything the page shows is worked out by your own browser, stays in that tab, and disappears when you close it.
+
+## The one optional request
+
+When you tap **Reveal my IP and city**, your browser asks [GeoJS](https://www.geojs.io/) (`get.geojs.io`) which IP address, city and internet provider it sees. That request:
+
+- only happens after you tap the button
+- goes straight from your browser to GeoJS, with no cookies and no referrer
+- is covered by [GeoJS's own privacy policy](https://www.geojs.io/)
+
+No other address is allowed: the page's Content Security Policy blocks every other connection.
+
+## Hosting
+
+The page is hosted on GitHub Pages. Like any web host, GitHub may keep technical logs such as your IP address when you load the page. See the [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+## Sharing
+
+The share button uses your device's own share menu, or copies the link. Unmasked never sees what you share or with whom.
+
+## Changes
+
+Any change to this policy will be made in this file, so its history is public.

@@ -1,0 +1,44 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Install browser
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Start local web server
+        run: |
+          nohup node scripts/serve.mjs > /tmp/serve.log 2>&1 &
+          sleep 1
+
+      - name: Browser tests
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: python3 tests/e2e/test_site.py
