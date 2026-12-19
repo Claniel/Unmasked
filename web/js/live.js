@@ -39,6 +39,7 @@ export function startLiveFeed({ list, counters, now = () => performance.now() })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stats.tabs++;
+      update();
       log('🙈', 'You left this tab.');
     } else {
       log('👋', 'You came back to this tab.');
