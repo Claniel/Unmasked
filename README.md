@@ -16,6 +16,7 @@ Open the page and it shows you what any site can quietly read from your browser:
 [![No dependencies](https://img.shields.io/badge/dependencies-0-22a06b)](#-how-it-works)
 [![Tests](https://github.com/Claniel/Unmasked/actions/workflows/test.yml/badge.svg)](https://github.com/Claniel/Unmasked/actions/workflows/test.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff69b4)](CONTRIBUTING.md)
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Claniel)
 
 [**Try it**](https://claniel.github.io/Unmasked/) · [What it finds](#-what-it-finds) · [How to hide](#%EF%B8%8F-how-to-give-away-less) · [How it works](#-how-it-works) · [Contribute](#-help-make-it-better)
 
@@ -127,7 +128,7 @@ python3 tests/e2e/test_site.py              # BROWSER=firefox or webkit for the 
 
 New phone models, GPUs and browsers come out all the time. The easiest way to help is to add them to the tables in [`web/js/data.js`](web/js/data.js) with a test. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-If Unmasked surprised you, **share it with someone who should see it** and leave a ⭐ so more people find it.
+If Unmasked surprised you, **share it with someone who should see it** and leave a ⭐ so more people find it. To keep it free and growing, you can support it on [GitHub Sponsors](https://github.com/sponsors/Claniel).
 
 ## 🔗 More free privacy tools
 
