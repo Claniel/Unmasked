@@ -61,7 +61,9 @@ Every card says whether the detail is **Exposed**, **Visible** or **Hidden** in 
 
 **A free browser extension that stops websites from fingerprinting you.** Unmasked shows what sites can read. The Shield changes what they get: it hides the details that point at you, blends the rest in with millions of other people, and gives every page slightly random answers, so trackers see **a different you on every visit**.
 
-<img src="docs/images/shield-popup.png" alt="Unmasked Shield popup on a shop website: hidden drawing test randomized, graphics chip hidden, CPU cores common values, battery hidden and more" width="300" align="right">
+<p align="center">
+  <img src="docs/images/shield-popup.png" alt="Unmasked Shield popup on a shop website: hidden drawing test randomized, graphics chip hidden, CPU cores common values, battery hidden and more" width="340">
+</p>
 
 | What sites try to read | What the Shield gives them |
 |---|---|
@@ -80,8 +82,6 @@ Every card says whether the detail is **Exposed**, **Visible** or **Hidden** in 
 | 🌍 WebRTC | Cannot leak the IP address of another network, like the one behind your VPN |
 
 **Does it work?** [FingerprintJS](https://github.com/fingerprintjs/fingerprintjs), the most used open source fingerprinting library, gives the same visitor ID on every visit without the Shield. With the Shield it gives a new ID every time. Unmasked itself shows a new fingerprint ID on every reload.
-
-<br clear="right">
 
 ### Install it
 
