@@ -220,3 +220,62 @@ export function refreshRate(fps) {
   const common = [30, 48, 50, 60, 75, 90, 100, 120, 144, 165, 240];
   return common.reduce((best, r) => (Math.abs(r - fps) < Math.abs(best - fps) ? r : best), common[0]);
 }
+
+// Networks that rent out servers: clouds, hosting companies and the ones VPN companies use.
+// Home and mobile internet never comes from these, so an address here almost always means a VPN, proxy or relay.
+// The numbers are checked against Mullvad's public server list and the biggest clouds.
+const SERVER_NETWORKS = new Set([
+  9009, 212238, 60068, 136557, 43357, 197854, 21859, 11878, 394256, 39351, 51852, 203020, 50304, 51765, 3170, 197706,
+  16509, 14618, 15169, 396982, 8075, 14061, 20473, 63949, 24940, 16276, 51167, 60781, 28753, 13335, 62240, 3223,
+  8100, 46562, 32097, 36352, 53667, 202425, 207137, 136787, 62371, 209103, 9312, 40676, 147049,
+]);
+const SERVER_WORDS = new RegExp([
+  String.raw`\b(hosting|hoster|datacenter|data cent(er|re)|vps|colo(cation)?|dedicated|servers?)\b`,
+  'M247', 'Datacamp', 'DataPacket', 'CDN77', 'Hetzner', 'OVH', 'DigitalOcean', 'Vultr', 'Choopa', 'Linode', 'Akamai',
+  'Amazon', 'Google (LLC|Cloud)', 'Microsoft', 'Oracle', 'Contabo', 'Leaseweb', 'Zenlayer', 'tzulo', 'xTom', 'Clouvider',
+  'PacketHub', 'Tefincom', 'Proton AG', 'Mullvad', '31173 Services', 'NordVPN', 'Surfshark', 'ExpressVPN',
+  'Private Internet Access', 'Windscribe', 'Cloudflare', 'QuadraNet', 'Psychz', 'Sharktech', 'ColoCrossing', 'FranTech',
+  'BuyVM', 'Hostwinds', 'Interserver', 'Voxility', 'IP Volume', 'Aeza', 'Stark Industries', 'Blix Solutions', 'Eisenia',
+  'Crea ?Nova', 'HostRoyale', 'Private Layer', 'VeloxServ', 'Tech Futures', 'Owl Limited', 'Keminet', 'Performive',
+  'Total Server', 'Host Universal',
+].join('|'), 'i');
+
+/** True when an IP address belongs to a company that rents out servers, not to a home or mobile provider. */
+export function isServerNetwork(org, asn) {
+  return SERVER_NETWORKS.has(Number(asn)) || Boolean(org && SERVER_WORDS.test(org));
+}
+
+/** Minutes ahead of UTC in a time zone at a moment, or null for an unknown zone. */
+export function zoneOffset(timeZone, date = new Date()) {
+  try {
+    const name = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+      .formatToParts(date).find((p) => p.type === 'timeZoneName')?.value || '';
+    const m = /^GMT(?:([+-])(\d{1,2}):?(\d{2})?)?$/.exec(name);
+    if (!m) return null;
+    return m[1] ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] || 0)) : 0;
+  } catch {
+    return null;
+  }
+}
+
+// Countries whose own internet addresses can land in a different time zone than the person.
+const WIDE_COUNTRIES = new Set(['US', 'CA', 'RU', 'AU', 'BR', 'MX', 'ID', 'KZ', 'CL', 'CD', 'MN', 'ES', 'PT', 'FR', 'NZ', 'EC']);
+
+/**
+ * Does it look like the visitor uses a VPN, proxy or relay?
+ * - their address belongs to a server company, or
+ * - their clock is set to a different time zone than the place their address is in.
+ */
+export function vpnCheck({ org, asn, ipTimeZone, ipCountry, timeZone, date = new Date() }) {
+  const server = isServerNetwork(org, asn);
+  let otherZone = false;
+  const realZone = timeZone && cityFromTimeZone(timeZone) !== null;
+  if (realZone && ipTimeZone && ipTimeZone !== timeZone) {
+    const mine = zoneOffset(timeZone, date);
+    const theirs = zoneOffset(ipTimeZone, date);
+    const differentRegion = timeZone.split('/')[0] !== ipTimeZone.split('/')[0];
+    otherZone = mine !== null && theirs !== null && mine !== theirs
+      && (differentRegion || !WIDE_COUNTRIES.has(String(ipCountry || '').toUpperCase()));
+  }
+  return { vpn: server || otherZone, server, otherZone };
+}

@@ -28,6 +28,7 @@
     <p class="eyebrow">🕵️ Unmasked</p>
     <h1>This page already knows a lot about you.</h1>
     <p class="lead">It found <strong id="found">…</strong> things in <strong id="elapsed">…</strong>, without asking. Every website you open can do the same.</p>
+    <p class="shield-on" id="shieldOn" hidden>🛡️ <strong>Unmasked Shield is on.</strong> <span id="shieldCount"></span></p>
     <ul class="highlights" id="highlights" aria-label="The most revealing details" hidden></ul>
     <div class="score-wrap">
       <div class="score" id="score" role="img" aria-labelledby="scoreLabel">
@@ -63,14 +64,14 @@
     <section class="group shield" aria-labelledby="shield-title">
       <img src="shield.svg" alt="" width="64" height="64">
       <div>
-        <p class="eyebrow">New · free browser extension</p>
+        <p class="eyebrow" id="shieldState">New · free browser extension</p>
         <h2 id="shield-title">Unmasked Shield: a different you on every visit</h2>
         <p>It hides your graphics chip, battery and hardware, and gives every website slightly random answers, so fingerprinting scripts see someone new each time. Plain colors, videos and pages stay exactly the same.</p>
         <div class="actions">
           <a class="btn primary" href="https://github.com/Claniel/Unmasked/releases/latest" rel="noopener">Download the Shield</a>
           <a class="btn" href="https://github.com/Claniel/Unmasked#%EF%B8%8F-unmasked-shield" rel="noopener">How to install</a>
         </div>
-        <p class="small">For Chrome, Edge, Brave and Firefox. Open source, collects nothing. Then reload this page and watch your fingerprint change.</p>
+        <p class="small" id="shieldNote">For Chrome, Edge, Brave and Firefox. Open source, collects nothing. Then reload this page and watch your fingerprint change.</p>
       </div>
     </section>
 
@@ -80,7 +81,7 @@
         <li><strong>Use a privacy browser.</strong> <a href="https://www.mozilla.org/firefox/" rel="noopener">Firefox</a>, <a href="https://brave.com/" rel="noopener">Brave</a> or <a href="https://mullvad.net/browser" rel="noopener">Mullvad Browser</a> hide many of these details. <a href="https://www.torproject.org/" rel="noopener">Tor Browser</a> hides almost all of them.</li>
         <li><strong>Block trackers.</strong> Install <a href="https://ublockorigin.com/" rel="noopener">uBlock Origin</a>. Most fingerprinting scripts come from ad and tracking companies.</li>
         <li><strong>Blur your fingerprint.</strong> Add <a href="https://github.com/Claniel/Unmasked#%EF%B8%8F-unmasked-shield" rel="noopener">Unmasked Shield</a>, so the scripts that get through see a new you on every visit.</li>
-        <li><strong>Hide your IP.</strong> A trustworthy VPN or Tor stops sites from seeing your real city and internet provider.</li>
+        <li><strong>Hide your IP.</strong> A trustworthy VPN such as <a href="https://mullvad.net/en/vpn" rel="noopener">Mullvad VPN</a>, or Tor, stops sites from seeing your real city and internet provider. Stay away from free VPNs: many of them log or sell what you do.</li>
         <li><strong>Say no to permissions.</strong> Only allow location, camera, microphone and notifications on sites you really trust.</li>
         <li><strong>Check again.</strong> Open this page in your new setup or a private window and compare your score and fingerprint ID.</li>
       </ol>

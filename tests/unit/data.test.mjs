@@ -118,3 +118,44 @@ test('numbers are formatted for people', () => {
   assert.equal(refreshRate(143), 144);
   assert.equal(refreshRate(null), null);
 });
+
+test('server networks are told apart from home and mobile internet', async () => {
+  const { isServerNetwork } = await import('../../web/js/data.js');
+  assert.equal(isServerNetwork('M247 Europe SRL', 9009), true);
+  assert.equal(isServerNetwork('31173 Services AB', 39351), true);
+  assert.equal(isServerNetwork('Owl Limited', 43357), true);
+  assert.equal(isServerNetwork('Hetzner Online GmbH', 24940), true);
+  assert.equal(isServerNetwork('Some New Hosting Ltd', 1), true);
+  assert.equal(isServerNetwork('Vivacom', 8866), false);
+  assert.equal(isServerNetwork('Google Fiber Inc.', 16591), false);
+  assert.equal(isServerNetwork('Deutsche Telekom AG', 3320), false);
+  assert.equal(isServerNetwork(null, undefined), false);
+});
+
+test('time zone offsets come from the zone name', async () => {
+  const { zoneOffset } = await import('../../web/js/data.js');
+  const winter = new Date('2026-01-15T12:00:00Z');
+  assert.equal(zoneOffset('Europe/Sofia', winter), 120);
+  assert.equal(zoneOffset('America/New_York', winter), -300);
+  assert.equal(zoneOffset('Asia/Kolkata', winter), 330);
+  assert.equal(zoneOffset('UTC', winter), 0);
+  assert.equal(zoneOffset('Not/AZone', winter), null);
+});
+
+test('a VPN shows up by its network or by a clock in another time zone', async () => {
+  const { vpnCheck } = await import('../../web/js/data.js');
+  const date = new Date('2026-01-15T12:00:00Z');
+  const home = { org: 'Vivacom', asn: 8866, ipTimeZone: 'Europe/Sofia', ipCountry: 'BG', timeZone: 'Europe/Sofia', date };
+  assert.deepEqual(vpnCheck(home), { vpn: false, server: false, otherZone: false });
+  // a VPN server in a data center
+  assert.equal(vpnCheck({ ...home, org: 'M247 Europe SRL', asn: 9009, ipTimeZone: 'Europe/Bucharest', ipCountry: 'RO' }).server, true);
+  // an unknown network, but the address is in New York while the clock says Sofia
+  const far = vpnCheck({ ...home, org: 'Unknown Net', asn: 1, ipTimeZone: 'America/New_York', ipCountry: 'US' });
+  assert.deepEqual(far, { vpn: true, server: false, otherZone: true });
+  // a neighbour country in the same time zone tells nothing
+  assert.equal(vpnCheck({ ...home, org: 'Unknown Net', asn: 1, ipTimeZone: 'Europe/Bucharest', ipCountry: 'RO' }).vpn, false);
+  // inside a wide country a mobile address can land one zone over
+  assert.equal(vpnCheck({ ...home, org: 'T-Mobile USA', asn: 21928, timeZone: 'America/Chicago', ipTimeZone: 'America/Denver', ipCountry: 'US' }).vpn, false);
+  // a clock on UTC (Tor Browser, Mullvad Browser, the Shield's time zone switch) cannot be compared
+  assert.equal(vpnCheck({ ...home, org: 'Unknown Net', asn: 1, timeZone: 'UTC', ipTimeZone: 'America/New_York', ipCountry: 'US' }).vpn, false);
+});

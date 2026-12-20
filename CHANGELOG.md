@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (2026-12-20)
+
+- **VPN check.** After you reveal your IP, Unmasked tells you when you are on a VPN or proxy: by the network the address belongs to, or by an address in another time zone than your clock. It then warns that not every VPN is safe, recommends Mullvad VPN, and points out when your clock still gives away your real area.
+- **The Shield shows up on the page.** With Unmasked Shield on, every detail it hides or blurs gets a 🛡️ Shielded badge and says what sites see instead, the score drops, and a banner at the top says the Shield is on. Only the Unmasked page (and a copy on localhost) learns that the Shield is there; other sites see nothing.
+
 ## 0.2.1 (2026-12-20)
 
 - New look for the Shield popup: a glowing card that shows when you are protected, a color for each kind of answer (randomized, hidden, blended in), a counter, a slim scrollbar with soft fades, and gentle animations when it opens. Animations turn off when your system asks for reduced motion.

@@ -163,6 +163,23 @@ main { max-width: 980px; margin: 0 auto; padding: 0 20px 40px; }
 .detail { margin: 0; color: var(--muted); font-size: 0.93rem; }
 .tip { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 0.9rem; color: #c3ccda; }
 .note { margin: 8px 0 0; font-size: 0.8rem; color: var(--muted); }
+.warn, .advice { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 0.9rem; line-height: 1.45; }
+.warn { background: rgba(255, 176, 32, 0.10); border: 1px solid rgba(255, 176, 32, 0.28); color: #ffd58a; }
+.advice { background: rgba(61, 214, 255, 0.08); border: 1px solid rgba(61, 214, 255, 0.24); color: #c9ecff; }
+.warn a, .advice a { color: inherit; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.card.shielded { background: linear-gradient(135deg, rgba(61, 255, 162, 0.07), transparent 55%), linear-gradient(180deg, var(--panel-2), var(--panel)); }
+.shield-on {
+  display: inline-block;
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(61, 255, 162, 0.35);
+  border-radius: 14px;
+  background: rgba(61, 255, 162, 0.08);
+  color: #c9f7df;
+  max-width: 36em;
+}
+.shield-on[hidden] { display: none; }
+.shield-on strong { color: var(--safe); }
 .card .btn { margin-top: 12px; }
 .list summary { cursor: pointer; color: var(--accent-2); margin-top: 8px; font-size: 0.9rem; }
 .list p { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }

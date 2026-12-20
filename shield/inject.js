@@ -9,7 +9,7 @@
 (() => {
   'use strict';
 
-  const OPTIONS = /* @OPTIONS */ { utc: false } /* @END */;
+  const OPTIONS = /* @OPTIONS */ { utc: false, version: '0', home: 'claniel.github.io/Unmasked/' } /* @END */;
 
   /* @LIB */
 
@@ -579,4 +579,16 @@
   // A frame the parent page already reached into was protected from there, with the same secret.
   const toString = describe(Function.prototype, 'toString').value;
   if (getPrototypeOf(toString) === Function.prototype) protect(window);
+
+  // Only the Unmasked page itself (and a copy you run on localhost) learns that the shield is on, so it can mark
+  // the details it hides. No other site sees this, so it cannot be used to single out people who use the shield.
+  try {
+    const { hostname, pathname } = topWindow.location;
+    if (topWindow.top === topWindow && (`${hostname}${pathname}`.startsWith(OPTIONS.home) || hostname === 'localhost')) {
+      const protects = KINDS.filter((kind) => kind !== 'timezone' || OPTIONS.utc);
+      defineProperty(topWindow, 'unmaskedShield', {
+        value: Object.freeze({ version: OPTIONS.version, utc: OPTIONS.utc, protects: Object.freeze(protects) }),
+      });
+    }
+  } catch { /* nothing to tell */ }
 })();

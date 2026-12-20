@@ -37,7 +37,7 @@ Unmasked does the same thing those scripts do, but shows you the result in plain
 | | What | Example |
 |---|---|---|
 | 📍 | **The area you are in** | `Near Lisbon` (from your clock, no GPS) |
-| 🌍 | **Your IP, city and internet provider** | Only if you tap the button |
+| 🌍 | **Your IP, city and internet provider** | Only if you tap the button. It also tells you when you are on a VPN |
 | 🗣️ | **Languages you speak** | `European Portuguese, English` |
 | 📱 | **Your exact phone model** | `Samsung Galaxy S24 Ultra`, `iPhone 16 Pro, 17 or 17 Pro` |
 | 💻 | **System and browser** | `Windows 11 · Chrome 131`, `Android 15` |
@@ -101,6 +101,7 @@ Then open [Unmasked](https://claniel.github.io/Unmasked/), reload it and watch y
 - **Something looks wrong on a site?** Turn the Shield off for that site with the switch in its popup. Some banks remember your device by its fingerprint and may ask you to confirm it is you more often.
 - **It collects nothing.** No server, no analytics, no remote code. It has no network requests of its own. The list of what a page tried to read stays in your browser's memory, only to show it in the popup. See [PRIVACY.md](PRIVACY.md).
 - **Why the permissions:** *Read and change data on websites* is needed to give pages the changed answers. *Change privacy settings* is only for the WebRTC protection. Header rules add Global Privacy Control, the short language list, and remove the exact version and model headers.
+- **On the Unmasked page** the Shield says it is on, so the page marks what it hides with a 🛡️ *Shielded* badge. Only this page (and a copy on `localhost`) gets that; every other site sees nothing.
 - **What it cannot do:** it cannot hide your IP address (use a VPN or Tor for that). Sites can still measure installed fonts through the page layout. Scripts in web workers still see your real CPU core count. A site can notice that some protection is on, but not who you are. For the strongest protection use [Tor Browser](https://www.torproject.org/) or [Mullvad Browser](https://mullvad.net/browser).
 
 ## 🛡️ How to give away less
@@ -108,7 +109,7 @@ Then open [Unmasked](https://claniel.github.io/Unmasked/), reload it and watch y
 1. **Use a privacy browser.** [Firefox](https://www.mozilla.org/firefox/), [Brave](https://brave.com/) or [Mullvad Browser](https://mullvad.net/browser) hide many of these details. [Tor Browser](https://www.torproject.org/) hides almost all of them.
 2. **Block trackers.** Install [uBlock Origin](https://ublockorigin.com/). Most fingerprinting scripts come from ad and tracking companies.
 3. **Blur your fingerprint.** Add [Unmasked Shield](#%EF%B8%8F-unmasked-shield), so the scripts that get through see a new you on every visit.
-4. **Hide your IP.** A trustworthy VPN or Tor stops sites from seeing your real city and internet provider.
+4. **Hide your IP.** A trustworthy VPN such as [Mullvad VPN](https://mullvad.net/en/vpn), or Tor, stops sites from seeing your real city and internet provider. Stay away from free VPNs: many of them log or sell what you do.
 5. **Say no to permissions.** Only allow location, camera, microphone and notifications on sites you really trust.
 6. **Check again.** Open Unmasked in your new setup or in a private window and compare your score and fingerprint ID.
 
@@ -138,6 +139,7 @@ Everything uses standard browser features that any website can call without aski
 | Refresh rate | Timing `requestAnimationFrame` |
 | Fonts | Measuring text with `canvas.measureText` against fallback fonts |
 | Fingerprint | SHA-256 of the signals above plus a hidden canvas drawing and an `OfflineAudioContext` sound |
+| VPN | After the IP tap: the network your address belongs to (clouds, hosting and the companies VPNs rent from, checked against Mullvad's public server list), or an address in a different time zone than your clock |
 
 Unmasked also notices when your browser **fights back**: it draws the hidden canvas twice and checks for random noise (Brave, Safari private mode), and it knows that Firefox changes that noise in every session, so it does not wrongly mark you as exposed.
 
@@ -146,7 +148,7 @@ web/
 ├── index.html      the page, with a strict Content Security Policy
 ├── css/style.css   the look
 └── js/
-    ├── data.js     pure helpers: GPU names, phone tables, user agent parsing, score
+    ├── data.js     pure helpers: GPU names, phone tables, user agent parsing, VPN check, score
     ├── signals.js  everything the browser reveals, one card per detail
     ├── live.js     the live log of what you do on the page
     └── app.js      puts it all on screen
@@ -169,11 +171,13 @@ Unit tests run in Node. Browser tests open the real page in **Chromium, Firefox 
 - the fingerprint ID stays the same after a reload and in a **brand-new private context**
 - Firefox's session noise is explained instead of marked as exposed
 - the IP lookup works, fails gracefully, and updates the score
+- a VPN is recognised, and the page points out a clock that still gives away your real area
+- the cards the Shield hides are marked, and only when the Shield is really there
 - the live log sees copying and tab switching
 - a Samsung phone is named from client hints and an iPhone from its screen size
 - sharing falls back to copying the link
 
-The Shield is tested the same way: its page script in **Chromium, Firefox and WebKit** against the same browser without it (every answer changed, plain areas exact, functions that look native, a fresh frame covered, UTC mode with dates still right), then the real extension in **Chromium and Firefox**: badge, popup, pausing a site, header rules and the Unmasked page itself.
+The Shield is tested the same way: its page script in **Chromium, Firefox and WebKit** against the same browser without it (every answer changed, plain areas exact, functions that look native, a fresh frame covered, UTC mode with dates still right), then the real extension in **Chromium and Firefox**: badge, popup, pausing a site, header rules, the Unmasked page itself, and that no other site learns the Shield is on.
 
 ```bash
 npm test                                   # unit tests
