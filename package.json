@@ -1,6 +1,6 @@
 {
   "name": "unmasked",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "See what every website knows about you: your area, device, battery, graphics chip and a fingerprint that follows you in private mode. Runs in your browser, nothing is uploaded.",
   "license": "MIT",

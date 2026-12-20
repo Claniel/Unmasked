@@ -7,16 +7,38 @@
   <link rel="stylesheet" href="popup.css">
   <script type="module" src="popup.js"></script>
 </head>
-<body data-state="loading">
-  <header>
-    <img src="icons/icon-48.png" alt="" width="32" height="32">
-    <div>
-      <h1>Unmasked Shield</h1>
-      <p class="tag">Sites see a different you on every visit</p>
+<body data-state="loading" data-protected="true">
+  <div class="lights" aria-hidden="true"><div class="glow glow-a"></div><div class="glow glow-b"></div></div>
+
+  <header class="top">
+    <div class="logo">
+      <span class="ring" aria-hidden="true"></span>
+      <img src="icons/icon-48.png" alt="" width="34" height="34">
     </div>
+    <div class="brand">
+      <h1>Unmasked Shield</h1>
+      <p class="tag">A different you on every visit</p>
+    </div>
+    <span class="version" id="version"></span>
   </header>
 
   <section class="status" id="status">
+    <div class="status-icon" aria-hidden="true">
+      <svg class="icon-on" viewBox="0 0 24 24" fill="none">
+        <defs>
+          <linearGradient id="shieldGradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3dffa2"/>
+            <stop offset="1" stop-color="#3dd6ff"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 2.5 20 5.5v6.2c0 4.8-3.3 8.4-8 9.8-4.7-1.4-8-5-8-9.8V5.5Z" stroke="url(#shieldGradient)" stroke-width="1.8" stroke-linejoin="round"/>
+        <path class="check" d="m8.5 12.2 2.4 2.4 4.6-4.8" stroke="url(#shieldGradient)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 2.5 20 5.5v6.2c0 4.8-3.3 8.4-8 9.8-4.7-1.4-8-5-8-9.8V5.5Z" stroke-linejoin="round"/>
+        <path d="M10 9.5v5M14 9.5v5" stroke-linecap="round"/>
+      </svg>
+    </div>
     <div class="status-text">
       <strong id="statusTitle">…</strong>
       <span id="statusSite"></span>
@@ -27,28 +49,37 @@
     </label>
   </section>
 
-  <section>
-    <h2>What this page tried to read</h2>
-    <ul class="seen" id="seen"></ul>
-    <p class="empty" id="empty">Nothing yet. This page has not tried to fingerprint you.</p>
+  <section class="found">
+    <h2>What this page tried to read <span class="pill" id="count" hidden>0</span></h2>
+    <div class="list-wrap" id="listWrap">
+      <ul class="seen" id="seen"></ul>
+    </div>
+    <p class="empty" id="empty" hidden>
+      <span class="empty-icon" aria-hidden="true">✨</span>
+      <span id="emptyText">Nothing yet. This page has not tried to fingerprint you.</span>
+    </p>
   </section>
 
   <details class="settings">
-    <summary>Settings</summary>
-    <label class="row">
-      <span>Shield on all sites</span>
-      <span class="switch small"><input type="checkbox" id="enabled"><span></span></span>
-    </label>
-    <label class="row">
-      <span>Hide my time zone<small>Sites show times in UTC, so clocks on some pages will look off.</small></span>
-      <span class="switch small"><input type="checkbox" id="utc"><span></span></span>
-    </label>
-    <p class="always">Always on: Global Privacy Control, WebRTC IP leak protection, short language list.</p>
+    <summary>
+      <span>Settings</span>
+      <svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </summary>
+    <div class="settings-body">
+      <label class="row">
+        <span>Shield on all sites</span>
+        <span class="switch small"><input type="checkbox" id="enabled"><span></span></span>
+      </label>
+      <label class="row">
+        <span>Hide my time zone<small>Sites show times in UTC, so clocks on some pages will look off.</small></span>
+        <span class="switch small"><input type="checkbox" id="utc"><span></span></span>
+      </label>
+      <p class="always">Always on: Global Privacy Control, WebRTC IP leak protection, short language list.</p>
+    </div>
   </details>
 
   <footer>
-    <a href="https://claniel.github.io/Unmasked/" target="_blank" rel="noopener">Test it on Unmasked</a>
-    <span>·</span>
+    <a class="primary" href="https://claniel.github.io/Unmasked/" target="_blank" rel="noopener">Test it on Unmasked</a>
     <a href="https://github.com/Claniel/Unmasked#%EF%B8%8F-unmasked-shield" target="_blank" rel="noopener">How it works</a>
   </footer>
 </body>

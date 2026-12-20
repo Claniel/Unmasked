@@ -109,7 +109,7 @@ const realCores = await worker.evaluate(() => navigator.hardwareConcurrency);
 
 async function openPopup() {
   const popup = await context.newPage();
-  await popup.setViewportSize({ width: 340, height: 560 });
+  await popup.setViewportSize({ width: 356, height: 560 });
   await popup.goto(`chrome-extension://${extensionId}/popup.html?tab=${await tabId()}`);
   await popup.waitForSelector('body[data-state="ready"]');
   return popup;
@@ -118,6 +118,7 @@ async function openPopup() {
 async function flip(selector) {
   const popup = await openPopup();
   await popup.evaluate(() => { document.querySelector('details').open = true; });
+  await popup.waitForTimeout(500); // the settings slide open
   const reloaded = page.waitForEvent('load');
   await popup.click(`${selector} + span`, { force: true });
   await reloaded;
@@ -221,9 +222,10 @@ if (process.env.SCREENSHOT) {
   await page.waitForTimeout(1200);
   const id = await worker.evaluate(async (url) => (await chrome.tabs.query({ url }))[0]?.id, `http://shop.example:${PORT}/*`);
   const popup = await context.newPage();
-  await popup.setViewportSize({ width: 340, height: 300 });
+  await popup.setViewportSize({ width: 356, height: 300 });
   await popup.goto(`chrome-extension://${extensionId}/popup.html?tab=${id}`);
   await popup.waitForSelector('body[data-state="ready"]');
+  await popup.waitForTimeout(1500); // let the entrance animation finish
   await popup.screenshot({ path: join(root, process.env.SCREENSHOT), fullPage: true });
   console.log(`saved ${process.env.SCREENSHOT}`);
 }

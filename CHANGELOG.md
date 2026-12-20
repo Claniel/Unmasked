@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-20)
+
+- New look for the Shield popup: a glowing card that shows when you are protected, a color for each kind of answer (randomized, hidden, blended in), a counter, a slim scrollbar with soft fades, and gentle animations when it opens. Animations turn off when your system asks for reduced motion.
+
 ## 0.2.0 (2026-12-20)
 
 - **New: Unmasked Shield**, a browser extension for Chrome, Edge, Brave and Firefox that stops fingerprinting. It hides the graphics chip, battery, phone model and exact versions, blends in CPU cores, memory, screen size, languages, cameras and disk size, and adds tiny random changes to canvas, WebGL and audio tests that are new on every visit. Global Privacy Control and WebRTC protection are on, and an optional switch shows UTC instead of your time zone. Pause it for any site from the popup.
