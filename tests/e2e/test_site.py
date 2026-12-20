@@ -97,6 +97,41 @@ async def test_ip_lookup_only_after_tap(browser):
     await ctx.close()
 
 
+async def test_vpn_is_recognised(browser):
+    ctx, page = await open_page(browser, timezone_id="Europe/Lisbon")
+    before = int(await page.get_attribute("#score", "data-value"))
+    vpn_reply = {"ip": "203.0.113.7", "city": "New York", "region": "New York", "country": "United States",
+                 "country_code": "US", "organization_name": "M247 Europe SRL", "asn": 9009, "timezone": "America/New_York"}
+    await page.unroute("https://get.geojs.io/**")
+    await page.route("https://get.geojs.io/**", lambda route: route.fulfill(
+        status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps(vpn_reply)))
+    await page.click("#ipBtn")
+    await page.wait_for_selector('[data-id="ip"][data-state="hidden"]')
+    check("VPN" in await card_value(page, "ip"), "VPN not named")
+    warnings = await page.inner_text('[data-id="ip"]')
+    check("Mullvad VPN" in warnings, "no VPN advice")
+    check("near Lisbon" in warnings, "the clock leak was not pointed out")
+    await page.wait_for_timeout(1200)
+    check(int(await page.get_attribute("#score", "data-value")) == before, "a hidden IP raised the score")
+    await ctx.close()
+
+
+SHIELD_MARK = "Object.defineProperty(window, 'unmaskedShield', {value: Object.freeze({version: '0.3.0', utc: false, protects: ['canvas','webgl','audio','gpu','hardware','screen','languages','battery','network','media','storage','hints']})})"
+
+
+async def test_shield_marks_what_it_hides(browser):
+    ctx, page = await open_page(browser, init_script=SHIELD_MARK)
+    check(await page.is_visible("#shieldOn"), "no Shield banner")
+    check(await card_value(page, "hardware") == "Hidden ✓", "hardware not marked hidden")
+    check(await page.get_attribute('[data-id="hardware"]', "data-state") == "hidden", "hardware still exposed")
+    check("shielded" in (await page.inner_text('[data-id="hardware"] .badge')).lower(), "no Shielded badge")
+    check("on in this browser" in (await page.inner_text("#shieldState")).lower(), "the Shield section did not notice")
+    await ctx.close()
+    ctx, page = await open_page(browser)
+    check(not await page.is_visible("#shieldOn"), "Shield banner without the Shield")
+    await ctx.close()
+
+
 async def test_ip_lookup_failure_is_friendly(browser):
     ctx, page = await open_page(browser)
     await page.unroute("https://get.geojs.io/**")

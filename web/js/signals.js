@@ -199,7 +199,7 @@ export async function collect() {
     id: 'ip', group: 'where', icon: '🌍', title: 'Your IP address and city',
     value: 'Tap to reveal', detail: 'Every server you connect to sees your IP. Tap to see what it reveals.',
     exposed: null, action: 'ip',
-    tip: 'A VPN or Tor hides your real IP address and the city that comes with it.',
+    tip: 'A trustworthy VPN or Tor hides your real IP address and the city that comes with it.',
   });
   const names = (() => {
     try {
@@ -389,13 +389,54 @@ export async function collect() {
     tip: 'Brave and Safari private windows add noise to these tests.',
   });
 
+  const shield = shieldOn();
+  if (shield) markShielded(cards, shield);
+
   const exposed = cards.filter((c) => c.exposed === true).map((c) => c.id);
   return {
     cards,
+    shield,
     elapsed: performance.now() - started,
     score: exposureScore(exposed),
     found: cards.filter((c) => c.exposed !== false).length,
   };
+}
+
+/** Unmasked Shield tells this page (and no other site) that it is on, and which details it changes. */
+function shieldOn() {
+  const s = window.unmaskedShield;
+  if (!s || typeof s !== 'object' || !Array.isArray(s.protects)) return null;
+  return { version: String(s.version || ''), utc: Boolean(s.utc), protects: s.protects.map(String) };
+}
+
+// What the Shield does to each card: the kinds it needs, the new value (null keeps the old one) and why.
+const SHIELDED = {
+  location: [['timezone'], 'Hidden ✓', () => 'Unmasked Shield shows every site UTC instead of your time zone.'],
+  languages: [['languages'], null, () => 'Unmasked Shield only shares your main language, so you blend in with everyone who speaks it.'],
+  device: [['hints'], null, () => 'Unmasked Shield hides your exact model and version numbers from every site.'],
+  screen: [['screen'], 'Hidden ✓', (v) => `Sites see a common screen size (${v.split(' · ')[0]}) instead of yours.`],
+  gpu: [['gpu'], 'Hidden ✓', () => 'Unmasked Shield hides the real name of your graphics chip.'],
+  hardware: [['hardware'], 'Hidden ✓', (v) => `Sites see made up numbers (${v}) that change on every visit. Your real ones stay private.`],
+  battery: [['battery'], 'Hidden ✓', () => 'Sites see a full battery that is plugged in, like on every desktop.'],
+  network: [['network'], 'Hidden ✓', (v) => `Sites see rounded, common values (${v}).`],
+  media: [['media'], 'Hidden ✓', () => 'Sites see one camera and one microphone, like on most computers.'],
+  storage: [['storage'], 'Hidden ✓', (v) => `Sites see a rounded number (${v}) that says little about your disk.`],
+  canvas: [['canvas', 'audio'], 'Randomized ✓', () => 'Unmasked Shield adds a tiny change that is new on every visit, so this test cannot follow you.'],
+  fingerprint: [['canvas', 'audio'], null, () => 'Unmasked Shield changes it on every visit. Reload the page and watch it change.'],
+};
+
+function markShielded(cards, shield) {
+  for (const card of cards) {
+    const rule = SHIELDED[card.id];
+    if (!rule || !rule[0].every((kind) => shield.protects.includes(kind))) continue;
+    const [, value, why] = rule;
+    card.detail = why(card.value);
+    if (value) card.value = value;
+    card.exposed = false;
+    card.shielded = true;
+  }
+  const area = cards.find((c) => c.id === 'location');
+  if (area && !area.shielded && area.exposed) area.tip = 'Turn on "Hide my time zone" in the Unmasked Shield popup, and sites see UTC instead.';
 }
 
 /** The only network request on the page, and only after a tap. */
@@ -409,5 +450,8 @@ export async function lookupIp(signal) {
     ip: d.ip,
     place: [d.city, d.region !== d.city ? d.region : null, d.country].filter(Boolean).join(', '),
     isp: d.organization_name || d.organization || null,
+    asn: Number(d.asn) || null,
+    timeZone: typeof d.timezone === 'string' ? d.timezone : null,
+    country: d.country_code || null,
   };
 }

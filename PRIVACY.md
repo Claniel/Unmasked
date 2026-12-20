@@ -32,6 +32,7 @@ The Shield collects nothing either. It has no server, no analytics and no remote
 - **What a page tried to read** (for example "canvas" or "battery") is kept in your browser's memory for that tab only, to show it in the popup. It is never sent anywhere and is gone when you close the tab or the browser.
 - **What it changes:** the answers web pages get from your browser, and three request headers: it adds `Sec-GPC: 1`, shortens `Accept-Language` to your main language, and removes the exact model and version client hints.
 - **WebRTC:** it sets your browser's WebRTC policy so video calls only use the network you browse through. Turning the Shield off puts the setting back.
+- **The Unmasked page:** only on `claniel.github.io/Unmasked/` (and a copy you run on `localhost`) the Shield tells the page that it is on, its version, and which details it changes, so the page can mark them as hidden. Every other site gets nothing, so the Shield cannot be used to pick out the people who use it.
 
 ## Changes
 

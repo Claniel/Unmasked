@@ -5,7 +5,7 @@
 //   npm i --no-save playwright && npx playwright install chromium
 //   node tests/shield/extension.mjs          # SCREENSHOT=docs/images/shield-popup.png to save the popup
 import { createServer } from 'node:http';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join, dirname } from 'node:path';
@@ -212,6 +212,17 @@ await test('the Unmasked site sees a new fingerprint on every visit', async () =
   }
   check(ids[0] !== ids[1], `same id ${ids[0]}`);
   check(/Randomized/.test(await page.innerText('[data-id="canvas"] .value')), 'canvas card');
+});
+await test('only the Unmasked site learns that the shield is on', async () => {
+  // localhost stands in for the real site here, like a copy you run yourself
+  await page.goto(`${OTHER}/`);
+  await page.waitForSelector('body[data-state="ready"]', { timeout: 20000 });
+  check(await page.isVisible('#shieldOn'), 'no Shield banner');
+  check(await page.innerText('[data-id="hardware"] .value') === 'Hidden ✓', 'hardware card not hidden');
+  const marker = await page.evaluate(() => window.unmaskedShield);
+  check(marker.version === JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version, JSON.stringify(marker));
+  await page.goto(`${SITE}/blank`);
+  check(await page.evaluate(() => !('unmaskedShield' in window)), 'another site saw the marker');
 });
 await test('no errors in pages', () => check(!errors.length, errors.join('; ')));
 

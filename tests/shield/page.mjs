@@ -13,6 +13,8 @@ import { pageScript } from '../../scripts/build-shield.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SHIELD = pageScript({ utc: false });
 const SHIELD_UTC = pageScript({ utc: true });
+// The same script, told that this test server is the Unmasked site.
+const SHIELD_HOME = pageScript({ utc: false, home: '127.0.0.1/' });
 const engines = { chromium, firefox, webkit };
 const wanted = (process.env.BROWSERS || 'chromium,firefox,webkit').split(',');
 let failures = 0;
@@ -377,6 +379,24 @@ async function run(name) {
     check(ids[0] !== ids[1], `same fingerprint ${ids[0]}`);
     check(/Randomized/.test(cards.canvas), `canvas card: ${cards.canvas}`);
     check(!cards.gpu || /Hidden/.test(cards.gpu), `gpu card: ${cards.gpu}`);
+    // Any other site never learns that the shield is on.
+    check(await page.evaluate(() => !('unmaskedShield' in window)), 'the shield told another site about itself');
+    check(!(await page.isVisible('#shieldOn')), 'Shield banner on another site');
+    await context.close();
+  });
+
+  await test('the Unmasked site marks what the shield hides', async () => {
+    const context = await browser.newContext();
+    await context.addInitScript(SHIELD_HOME);
+    const page = await context.newPage();
+    await page.goto(`${BASE}/`);
+    await page.waitForSelector('body[data-state="ready"]', { timeout: 20000 });
+    check(await page.isVisible('#shieldOn'), 'no Shield banner');
+    const hardware = await page.innerText('[data-id="hardware"] .value');
+    check(hardware === 'Hidden ✓', `hardware card: ${hardware}`);
+    check(/Shielded/i.test(await page.innerText('[data-id="hardware"] .badge')), 'no Shielded badge');
+    const marker = await page.evaluate(() => window.unmaskedShield);
+    check(marker.protects.includes('hardware') && !marker.protects.includes('timezone') && marker.utc === false, JSON.stringify(marker));
     await context.close();
   });
 

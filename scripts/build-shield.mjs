@@ -19,7 +19,7 @@ export function pageScript(options = { utc: false }) {
   const page = readFileSync(join(src, 'inject.js'), 'utf8');
   const out = page
     .replace('/* @LIB */', () => lib.trim())
-    .replace(/\/\* @OPTIONS \*\/.*?\/\* @END \*\//, () => JSON.stringify(options));
+    .replace(/\/\* @OPTIONS \*\/.*?\/\* @END \*\//, () => JSON.stringify({ utc: false, version, home: 'claniel.github.io/Unmasked/', ...options }));
   if (out.includes('@LIB') || out.includes('@OPTIONS')) throw new Error('inject.js placeholders not found');
   return out;
 }

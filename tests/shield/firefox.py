@@ -199,6 +199,20 @@ try:
         canvas = driver.execute_script("return document.querySelector('[data-id=\"canvas\"] .value').textContent")
         check("Randomized" in canvas, canvas)
     test("the Unmasked site sees a new fingerprint on every visit", unmasked)
+
+    def marker():
+        # localhost stands in for the real site, like a copy you run yourself; other sites never see the marker
+        driver.get(f"http://localhost:{server.server_address[1]}/")
+        for _ in range(80):
+            if driver.execute_script("return document.body.dataset.state") == "ready":
+                break
+            time.sleep(0.25)
+        hardware = driver.execute_script("return document.querySelector('[data-id=\"hardware\"] .value').textContent")
+        check(hardware == "Hidden ✓", hardware)
+        check(driver.execute_script("return !document.getElementById('shieldOn').hidden"), "no Shield banner")
+        driver.get(f"{SITE}/blank")
+        check(driver.execute_script("return !('unmaskedShield' in window)"), "another site saw the marker")
+    test("only the Unmasked site learns that the shield is on", marker)
 finally:
     driver.quit()
     server.shutdown()

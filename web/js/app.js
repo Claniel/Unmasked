@@ -1,5 +1,5 @@
 import { collect, lookupIp } from './signals.js';
-import { exposureScore, scoreLabel } from './data.js';
+import { cityFromTimeZone, exposureScore, scoreLabel, vpnCheck } from './data.js';
 import { startLiveFeed } from './live.js';
 
 const GROUPS = {
@@ -18,19 +18,36 @@ function el(tag, className, text) {
   return node;
 }
 
-function badgeFor(exposed) {
+function badgeFor(exposed, shielded) {
+  if (shielded) return el('span', 'badge hidden shielded', '🛡️ Shielded');
   if (exposed === true) return el('span', 'badge exposed', 'Exposed');
   if (exposed === false) return el('span', 'badge hidden', 'Hidden');
   return el('span', 'badge info', 'Visible');
 }
 
+function link(text, href) {
+  const a = el('a', null, text);
+  a.href = href;
+  a.rel = 'noopener';
+  return a;
+}
+
+// A short warning or advice line inside a card.
+function advice(className, ...parts) {
+  const p = el('p', className);
+  p.append(...parts);
+  return p;
+}
+
+const MULLVAD = 'https://mullvad.net/en/vpn';
+
 function renderCard(card, index) {
-  const article = el('article', `card${card.big ? ' big' : ''}`);
+  const article = el('article', `card${card.big ? ' big' : ''}${card.shielded ? ' shielded' : ''}`);
   article.dataset.id = card.id;
   article.dataset.state = card.exposed === true ? 'exposed' : card.exposed === false ? 'hidden' : 'info';
   article.style.setProperty('--delay', `${Math.min(index * 60, 900)}ms`);
   const head = el('header');
-  head.append(el('span', 'icon', card.icon), el('h3', null, card.title), badgeFor(card.exposed));
+  head.append(el('span', 'icon', card.icon), el('h3', null, card.title), badgeFor(card.exposed, card.shielded));
   const value = el('p', 'value', card.value);
   const detail = el('p', 'detail', card.detail);
   article.append(head, value, detail);
@@ -126,6 +143,14 @@ async function main() {
   }
   chips.hidden = chips.children.length === 0;
 
+  if (result.shield) {
+    const count = result.cards.filter((c) => c.shielded).length;
+    $('#shieldCount').textContent = `It hides or blurs ${count} of these details, and your fingerprint changes on every visit.`;
+    $('#shieldOn').hidden = false;
+    $('#shieldState').textContent = '✓ On in this browser';
+    $('#shieldNote').textContent = 'It is protecting you right now. Reload this page and watch your fingerprint ID change.';
+  }
+
   $('#found').textContent = String(result.found);
   $('#elapsed').textContent = result.elapsed < 1000 ? `${Math.max(1, Math.round(result.elapsed))} ms` : `${(result.elapsed / 1000).toFixed(1)} s`;
   animateScore(result.score);
@@ -141,14 +166,39 @@ async function main() {
     const timer = setTimeout(() => abort.abort(), 8000);
     try {
       const info = await lookupIp(abort.signal);
-      card.querySelector('.value').textContent = info.place || info.ip;
-      card.querySelector('.detail').textContent = `IP ${info.ip}${info.isp ? ` · Internet provider: ${info.isp}` : ''}. Every site you visit sees this.`;
-      card.dataset.state = 'exposed';
-      card.querySelector('.badge').replaceWith(badgeFor(true));
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const vpn = vpnCheck({ org: info.isp, asn: info.asn, ipTimeZone: info.timeZone, ipCountry: info.country, timeZone: zone });
+      const place = info.place || 'an unknown place';
+      const tip = card.querySelector('.tip');
       ipBtn.remove();
       card.querySelector('.note')?.remove();
-      animateScore(exposureScore([...exposedIds, 'ip']));
-      feed.log('🌍', `Your IP points to ${info.place || 'your area'}.`);
+      card.querySelector('.badge').replaceWith(badgeFor(!vpn.vpn));
+      if (vpn.vpn) {
+        card.dataset.state = 'hidden';
+        card.querySelector('.value').textContent = 'Hidden by a VPN ✓';
+        const why = vpn.server
+          ? `${info.isp || 'This network'} rents out servers, and home internet never comes from there, so you are on a VPN or proxy.`
+          : 'This address is in a different time zone than your clock, so you are almost surely on a VPN or proxy.';
+        card.querySelector('.detail').textContent = `Sites see ${info.ip} in ${place}, not your real address. ${why}`;
+        tip.before(advice('warn', '⚠️ Not every VPN is safe: many free ones log or sell what you do. We recommend ',
+          link('Mullvad VPN', MULLVAD), '. It needs no email and keeps no logs.'));
+        const city = cityFromTimeZone(zone);
+        if (vpn.otherZone && city) {
+          tip.before(advice('warn', `🕒 Your clock still says you are near ${city}, and every site can read it. `,
+            result.shield ? 'Turn on "Hide my time zone" in the Unmasked Shield popup.' : 'Unmasked Shield can hide it with one switch.'));
+        }
+        tip.textContent = '🛡️ Turn on your VPN\'s kill switch, so sites never see your real address if the VPN drops for a moment.';
+        feed.log('🛡️', `You are on a VPN. Sites see ${place} instead of your real city.`);
+      } else {
+        card.dataset.state = 'exposed';
+        card.querySelector('.value').textContent = info.place || info.ip;
+        card.querySelector('.detail').textContent = `IP ${info.ip}${info.isp ? ` · Internet provider: ${info.isp}` : ''}. Every site you visit sees this. Not where you are? Then a VPN or proxy is already hiding you.`;
+        tip.before(advice('advice', '🔒 Hide it with a trustworthy VPN. We recommend ', link('Mullvad VPN', MULLVAD),
+          ': no email, no logs. Stay away from free VPNs, many of them sell your data.'));
+        tip.textContent = '🛡️ Tor Browser hides your IP too, and it is free.';
+        animateScore(exposureScore([...exposedIds, 'ip']));
+        feed.log('🌍', `Your IP points to ${info.place || 'your area'}.`);
+      }
     } catch {
       ipBtn.disabled = false;
       ipBtn.textContent = 'Try again';
