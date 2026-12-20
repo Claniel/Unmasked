@@ -30,9 +30,11 @@ Most people think a website only knows what they type into it. In reality, every
 
 Unmasked does the same thing those scripts do, but shows you the result in plain words, tells you how bad it is, and explains how to give away less.
 
-<img src="docs/images/phone.png" alt="Unmasked on a phone: near Lisbon, Samsung Galaxy S24 Ultra, battery 23 percent, Adreno 750 GPU, high exposure score 75 of 100" width="320" align="right">
-
 ## 🔎 What it finds
+
+<p align="center">
+  <img src="docs/images/phone.png" alt="Unmasked on a phone: near Lisbon, Samsung Galaxy S24 Ultra, battery 23 percent, Adreno 750 GPU, high exposure score 75 of 100" width="320">
+</p>
 
 | | What | Example |
 |---|---|---|
@@ -54,8 +56,6 @@ Unmasked does the same thing those scripts do, but shows you the result in plain
 Plus a **live log** of what the page notices while you are on it: how long you stay, when you switch tabs, what you select, copy or paste, how far you scroll.
 
 Every card says whether the detail is **Exposed**, **Visible** or **Hidden** in your browser, adds up to an **exposure score from 0 to 100**, and comes with a one-line tip to fix it.
-
-<br clear="right">
 
 ## 🛡️ Unmasked Shield
 
