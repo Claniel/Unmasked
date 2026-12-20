@@ -211,3 +211,22 @@ footer { max-width: 980px; margin: 0 auto; padding: 24px 20px 48px; color: var(-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.shield {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 22px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(61, 255, 162, 0.35);
+  background: linear-gradient(135deg, rgba(61, 255, 162, 0.10), rgba(61, 214, 255, 0.05)), var(--panel);
+}
+.shield img { flex: none; margin-top: 4px; }
+.shield p { margin: 0 0 8px; color: #c9d2df; }
+.shield .eyebrow { margin-bottom: 8px; }
+.shield .actions { margin-top: 12px; }
+.shield .small { margin-top: 12px; color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 560px) {
+  .shield { flex-direction: column; }
+  .shield img { width: 52px; height: 52px; }
+}

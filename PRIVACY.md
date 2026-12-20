@@ -24,6 +24,15 @@ The page is hosted on GitHub Pages. Like any web host, GitHub may keep technical
 
 The share button uses your device's own share menu, or copies the link. Unmasked never sees what you share or with whom.
 
+## Unmasked Shield (the browser extension)
+
+The Shield collects nothing either. It has no server, no analytics and no remote code, and it makes no network requests of its own.
+
+- **Settings** (on or off, the sites you paused, the time zone switch) are kept in your browser's extension storage, on your device.
+- **What a page tried to read** (for example "canvas" or "battery") is kept in your browser's memory for that tab only, to show it in the popup. It is never sent anywhere and is gone when you close the tab or the browser.
+- **What it changes:** the answers web pages get from your browser, and three request headers: it adds `Sec-GPC: 1`, shortens `Accept-Language` to your main language, and removes the exact model and version client hints.
+- **WebRTC:** it sets your browser's WebRTC policy so video calls only use the network you browse through. Turning the Shield off puts the setting back.
+
 ## Changes
 
 Any change to this policy will be made in this file, so its history is public.

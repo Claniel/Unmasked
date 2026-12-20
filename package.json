@@ -1,6 +1,6 @@
 {
   "name": "unmasked",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "See what every website knows about you: your area, device, battery, graphics chip and a fingerprint that follows you in private mode. Runs in your browser, nothing is uploaded.",
   "license": "MIT",
@@ -8,6 +8,7 @@
   "scripts": {
     "serve": "node scripts/serve.mjs",
     "test": "node --test \"tests/unit/*.test.mjs\"",
-    "test:e2e": "python3 tests/e2e/test_site.py"
+    "test:e2e": "python3 tests/e2e/test_site.py",
+    "build:shield": "node scripts/build-shield.mjs"
   }
 }

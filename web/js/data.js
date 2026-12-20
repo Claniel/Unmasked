@@ -19,6 +19,8 @@ export function cleanGpu(raw) {
   if (!raw) return null;
   let s = String(raw).trim();
   if (/swiftshader|llvmpipe|softpipe|software/i.test(s)) return 'Software renderer (no real GPU)';
+  // What browsers say when they keep the real name to themselves.
+  if (/^(WebKit WebGL|WebKit|Mozilla|Google Inc\.?|Generic Renderer)$/i.test(s)) return null;
   const angle = s.match(/^ANGLE \((.*)\)$/);
   if (angle) {
     const parts = angle[1].split(', ');
