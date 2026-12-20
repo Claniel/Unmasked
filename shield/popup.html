@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unmasked Shield</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body data-state="loading">
+  <header>
+    <img src="icons/icon-48.png" alt="" width="32" height="32">
+    <div>
+      <h1>Unmasked Shield</h1>
+      <p class="tag">Sites see a different you on every visit</p>
+    </div>
+  </header>
+
+  <section class="status" id="status">
+    <div class="status-text">
+      <strong id="statusTitle">…</strong>
+      <span id="statusSite"></span>
+    </div>
+    <label class="switch" title="Protect this site">
+      <input type="checkbox" id="siteSwitch" aria-label="Protect this site">
+      <span></span>
+    </label>
+  </section>
+
+  <section>
+    <h2>What this page tried to read</h2>
+    <ul class="seen" id="seen"></ul>
+    <p class="empty" id="empty">Nothing yet. This page has not tried to fingerprint you.</p>
+  </section>
+
+  <details class="settings">
+    <summary>Settings</summary>
+    <label class="row">
+      <span>Shield on all sites</span>
+      <span class="switch small"><input type="checkbox" id="enabled"><span></span></span>
+    </label>
+    <label class="row">
+      <span>Hide my time zone<small>Sites show times in UTC, so clocks on some pages will look off.</small></span>
+      <span class="switch small"><input type="checkbox" id="utc"><span></span></span>
+    </label>
+    <p class="always">Always on: Global Privacy Control, WebRTC IP leak protection, short language list.</p>
+  </details>
+
+  <footer>
+    <a href="https://claniel.github.io/Unmasked/" target="_blank" rel="noopener">Test it on Unmasked</a>
+    <span>·</span>
+    <a href="https://github.com/Claniel/Unmasked#%EF%B8%8F-unmasked-shield" target="_blank" rel="noopener">How it works</a>
+  </footer>
+</body>
+</html>

@@ -36,6 +36,7 @@ test('GPU names are cleaned up from real WebGL strings', () => {
   };
   for (const [raw, expected] of Object.entries(cases)) assert.equal(cleanGpu(raw), expected, raw);
   assert.equal(cleanGpu(''), null);
+  for (const generic of ['WebKit WebGL', 'Mozilla', 'WebKit']) assert.equal(cleanGpu(generic), null, generic);
 });
 
 test('iPhone families are found from screen size in either orientation', () => {

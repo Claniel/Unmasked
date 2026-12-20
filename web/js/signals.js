@@ -63,6 +63,27 @@ function canvasImage() {
   return canvas.toDataURL();
 }
 
+// Black to red: green and blue stay exactly 0 in every browser, unless something adds noise to protect you.
+function canvasNoise() {
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+    const g = ctx.createLinearGradient(0, 0, 256, 0);
+    g.addColorStop(0, '#000');
+    g.addColorStop(1, '#f00');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 1);
+    const data = ctx.getImageData(0, 0, 256, 1).data;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 1] || data[i + 2]) return true;
+  } catch {
+    // blocked canvas: nothing to read
+  }
+  return false;
+}
+
 async function audioValue() {
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!Offline) return null;
@@ -154,7 +175,8 @@ export async function collect() {
   const canvasA = canvasImage();
   const canvasB = canvasImage();
   const canvasHash = canvasA ? (await sha256(canvasA)).slice(0, 12) : null;
-  const canvasRandom = canvasA !== canvasB;
+  // Noise that changes on every draw, or noise that a browser or extension adds once per visit or session.
+  const canvasRandom = canvasA !== canvasB || canvasNoise();
   // Firefox and Brave add noise that stays the same within a session but changes in the next one.
   const sessionNoise = !canvasRandom && (ua.browser === 'Firefox' || Boolean(nav.brave));
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -256,14 +278,17 @@ export async function collect() {
     tip: 'Tor Browser always reports the same number of cores for everyone.',
   });
 
+  // A full battery that is charging with no time left is what desktops (and privacy tools) report: nothing to learn.
+  const plugged = battery && battery.level === 1 && battery.charging && battery.chargingTime === 0;
   if (battery) {
     const left = battery.charging ? battery.chargingTime : battery.dischargingTime;
     const time = formatDuration(left);
     add({
       id: 'battery', group: 'device', icon: '🔋', title: 'Your battery',
       value: `${Math.round(battery.level * 100)}% · ${battery.charging ? 'charging' : 'not charging'}`,
-      detail: time && Number.isFinite(left) ? `${battery.charging ? 'Full' : 'Empty'} in about ${time}.` : 'Sites can watch it change live.',
-      exposed: true,
+      detail: plugged ? 'This is what a plugged-in computer reports, so it tells sites very little.'
+        : time && Number.isFinite(left) ? `${battery.charging ? 'Full' : 'Empty'} in about ${time}.` : 'Sites can watch it change live.',
+      exposed: !plugged,
       tip: 'Firefox and Safari removed the battery API. Chrome still shares it.',
     });
   } else {

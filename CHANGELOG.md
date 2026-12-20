@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2026-12-20)
+
+- **New: Unmasked Shield**, a browser extension for Chrome, Edge, Brave and Firefox that stops fingerprinting. It hides the graphics chip, battery, phone model and exact versions, blends in CPU cores, memory, screen size, languages, cameras and disk size, and adds tiny random changes to canvas, WebGL and audio tests that are new on every visit. Global Privacy Control and WebRTC protection are on, and an optional switch shows UTC instead of your time zone. Pause it for any site from the popup.
+- Unmasked now notices protection that adds the same noise for a whole visit, and no longer counts a generic graphics chip name or a plugged in computer's battery as exposed.
+
 ## 0.1.0 (2026-12-19)
 
 First public version.

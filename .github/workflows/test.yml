@@ -42,3 +42,41 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: python3 tests/e2e/test_site.py
+
+  shield:
+    name: Shield extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build the extension
+        run: node scripts/build-shield.mjs
+
+      - name: Install browsers
+        run: |
+          npm i --no-save playwright@1.62.1
+          npx playwright install --with-deps chromium firefox webkit
+
+      - name: Page script in Chromium, Firefox and WebKit
+        run: node tests/shield/page.mjs
+
+      - name: Extension in Chromium
+        run: node tests/shield/extension.mjs
+
+      - name: Extension in Firefox
+        run: |
+          docker run --rm --shm-size 2g --entrypoint bash -v "$PWD:/work:ro" selenium/standalone-firefox:latest \
+            -c "python3 -m venv /tmp/v && /tmp/v/bin/pip install -q selenium && cd /work && /tmp/v/bin/python tests/shield/firefox.py"
+
+      - name: Keep the extension for a look
+        uses: actions/upload-artifact@v4
+        with:
+          name: unmasked-shield
+          path: dist/*.zip
