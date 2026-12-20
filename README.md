@@ -98,6 +98,7 @@ Then open [Unmasked](https://claniel.github.io/Unmasked/), reload it and watch y
 
 ### Good to know
 
+- **YouTube starts paused.** YouTube stops videos after about a minute with *Something went wrong* when it sees fingerprint protection, and Firefox's own protection runs into the same wall. So the Shield starts paused on YouTube and in YouTube videos on other sites. You can still turn it on from the popup.
 - **Something looks wrong on a site?** Turn the Shield off for that site with the switch in its popup. Some banks remember your device by its fingerprint and may ask you to confirm it is you more often.
 - **It collects nothing.** No server, no analytics, no remote code. It has no network requests of its own. The list of what a page tried to read stays in your browser's memory, only to show it in the popup. See [PRIVACY.md](PRIVACY.md).
 - **Why the permissions:** *Read and change data on websites* is needed to give pages the changed answers. *Change privacy settings* is only for the WebRTC protection. Header rules add Global Privacy Control, the short language list, and remove the exact version and model headers.

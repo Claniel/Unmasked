@@ -213,6 +213,11 @@ try:
         driver.get(f"{SITE}/blank")
         check(driver.execute_script("return !('unmaskedShield' in window)"), "another site saw the marker")
     test("only the Unmasked site learns that the shield is on", marker)
+
+    def youtube():
+        state = message({"type": "state", "tabId": -1})
+        check("youtube.com" in state["paused"] and "youtube-nocookie.com" in state["paused"], json.dumps(state))
+    test("YouTube starts paused", youtube)
 finally:
     driver.quit()
     server.shutdown()

@@ -1,5 +1,5 @@
 // The toolbar popup: protect or pause this site, see what the page tried to read, change settings.
-import { KINDS } from './lib.js';
+import { KINDS, PAUSED_BY_DEFAULT, pausedBy } from './lib.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = (id) => document.getElementById(id);
@@ -38,7 +38,11 @@ async function currentTab() {
 }
 
 function render(state, site) {
-  const protectedHere = state.enabled && site && !state.paused.includes(site);
+  const pause = pausedBy(site, state.paused);
+  const protectedHere = state.enabled && site && !pause;
+  const why = state.enabled && pause && PAUSED_BY_DEFAULT[pause];
+  $('hint').hidden = !why;
+  $('hint').textContent = why ? `Paused by default. ${why} You can still turn it on here.` : '';
   document.body.dataset.state = 'ready';
   document.body.dataset.protected = String(Boolean(protectedHere));
   $('statusTitle').textContent = !site ? 'Works on websites' : protectedHere ? 'Protected' : state.enabled ? 'Paused here' : 'Shield is off';

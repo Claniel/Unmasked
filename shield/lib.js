@@ -3,6 +3,7 @@
 const imul = Math.imul;
 const floor = Math.floor;
 const log2 = Math.log2;
+const max = Math.max;
 
 /** Fast 32-bit hash of two numbers. */
 export function mix(a, b) {
@@ -97,6 +98,46 @@ export function commonScreen(realW, realH, needW, needH, phone) {
     if (w >= needW && h >= needH) return [w, h];
   }
   return [realW, realH];
+}
+
+/**
+ * Everything a page reads about the screen. The size is a common one, but the room the taskbar or menu bar
+ * takes stays the same as on the real screen: a screen with no taskbar at all, as big as the window, is what
+ * headless browsers and bots report, and sites like YouTube stop playing for them.
+ */
+export function screenValues(real, win, phone) {
+  const gap = (size, avail) => {
+    const g = size - avail;
+    return g > 0 && g <= 400 ? g : 0;
+  };
+  const gapW = gap(real.width, real.availWidth);
+  const gapH = gap(real.height, real.availHeight);
+  const needW = max(win.outerWidth, win.innerWidth);
+  const needH = max(win.outerHeight, win.innerHeight);
+  const [width, height] = commonScreen(real.width, real.height, needW && needW + gapW, needH && needH + gapH, phone);
+  const offset = (value, g) => (value >= 0 && value <= g ? value : 0);
+  return {
+    width,
+    height,
+    availWidth: width - gapW,
+    availHeight: height - gapH,
+    availLeft: offset(real.availLeft, gapW),
+    availTop: offset(real.availTop, gapH),
+    colorDepth: 24,
+    pixelDepth: 24,
+  };
+}
+
+/** Sites where the Shield starts paused, and why. You can still turn it on for them in the popup. */
+export const PAUSED_BY_DEFAULT = {
+  'youtube.com': 'YouTube stops videos after about a minute when it sees fingerprint protection.',
+  'youtube-nocookie.com': 'YouTube stops videos after about a minute when it sees fingerprint protection.',
+};
+
+/** The paused site that covers this one ("youtube.com" covers "music.youtube.com"), or undefined. */
+export function pausedBy(site, paused) {
+  if (!site) return undefined;
+  return paused.find((p) => site === p || site.endsWith(`.${p}`));
 }
 
 /** Rounds storage quota down to a power of two in GB, so it no longer tells your exact disk size. */

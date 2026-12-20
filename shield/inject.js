@@ -310,15 +310,15 @@
     const S = win.Screen.prototype;
     const scr = win.screen;
     const read = (name) => apply(describe(S, name).get, scr, []);
-    const realW = read('width');
-    const realH = read('height');
+    const real = create(null);
+    for (const name of ['width', 'height', 'availWidth', 'availHeight', 'availLeft', 'availTop']) {
+      try { real[name] = read(name); } catch { real[name] = 0; }
+    }
     const touch = apply(describe(win.Navigator.prototype, 'maxTouchPoints').get, win.navigator, []) > 0;
-    const phone = touch && Math.min(realW, realH) < 600;
+    const phone = touch && Math.min(real.width, real.height) < 600;
     // outerWidth is the browser window even inside a frame, so every frame of a page gives the same answer.
-    const needW = Math.max(win.outerWidth, win.innerWidth);
-    const needH = Math.max(win.outerHeight, win.innerHeight);
-    const [w, h] = commonScreen(realW, realH, needW, needH, phone);
-    const values = { width: w, height: h, availWidth: w, availHeight: h, availLeft: 0, availTop: 0, colorDepth: 24, pixelDepth: 24 };
+    const size = { outerWidth: win.outerWidth, outerHeight: win.outerHeight, innerWidth: win.innerWidth, innerHeight: win.innerHeight };
+    const values = screenValues(real, size, phone);
     for (const name of keys(values)) {
       getter(S, name, (real) => function () {
         apply(real, this, []);

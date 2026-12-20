@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (2026-12-20)
+
+- **Fix: YouTube videos stopping after about a minute** with "Something went wrong". The Shield reported a screen with no room for a taskbar, which is what headless browsers and bots report. The screen now keeps the same taskbar room as your real one.
+- **YouTube starts paused**, both on youtube.com and in YouTube videos on other sites, because YouTube stops playback when it sees fingerprint protection. The popup says why, and you can turn the Shield on there anyway.
+- A paused site now also gets its real request headers, and a pause covers its subdomains in the popup and the toolbar badge too.
+
 ## 0.3.0 (2026-12-20)
 
 - **VPN check.** After you reveal your IP, Unmasked tells you when you are on a VPN or proxy: by the network the address belongs to, or by an address in another time zone than your clock. It then warns that not every VPN is safe, recommends Mullvad VPN, and points out when your clock still gives away your real area.
