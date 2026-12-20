@@ -105,3 +105,34 @@ test('the hash spreads values evenly', () => {
   for (let i = 0; i < 8000; i++) buckets[mix(42, i) & 7]++;
   for (const n of buckets) assert.ok(n > 850 && n < 1150, `uneven: ${buckets}`);
 });
+
+test('the screen keeps the room of the taskbar, so it never looks like a headless browser', async () => {
+  const { screenValues } = await import('../../shield/lib.js');
+  // Windows, 1920 x 1080 with a 40 px taskbar at the bottom, window maximized
+  const win = { outerWidth: 1920, outerHeight: 1040, innerWidth: 1920, innerHeight: 960 };
+  const real = { width: 1920, height: 1080, availWidth: 1920, availHeight: 1040, availLeft: 0, availTop: 0 };
+  const v = screenValues(real, win, false);
+  assert.deepEqual([v.width, v.height, v.availWidth, v.availHeight], [1920, 1080, 1920, 1040]);
+  assert.ok(v.availHeight < v.height, 'no room for a taskbar');
+  // a big screen with a small window still gets a common size, with the same taskbar room
+  const small = screenValues({ ...real, width: 3440, height: 1440, availWidth: 3440, availHeight: 1400 },
+    { outerWidth: 1200, outerHeight: 800, innerWidth: 1200, innerHeight: 700 }, false);
+  assert.equal(small.height - small.availHeight, 40);
+  assert.ok(small.availWidth >= 1200 && small.availHeight >= 800, 'the window must fit the free area');
+  // a taskbar at the top keeps its offset, odd values do not leak
+  assert.equal(screenValues({ ...real, availTop: 40 }, win, false).availTop, 40);
+  assert.equal(screenValues({ ...real, availLeft: 1920 }, win, false).availLeft, 0);
+  // no taskbar at all (auto hide, full screen) stays that way, like the real screen
+  const full = screenValues({ ...real, availHeight: 1080 }, { ...win, outerHeight: 1080 }, false);
+  assert.equal(full.availHeight, full.height);
+});
+
+test('YouTube starts paused, and a pause covers subdomains', async () => {
+  const { PAUSED_BY_DEFAULT, pausedBy } = await import('../../shield/lib.js');
+  assert.ok(PAUSED_BY_DEFAULT['youtube.com'] && PAUSED_BY_DEFAULT['youtube-nocookie.com']);
+  const paused = ['youtube.com', 'example.org'];
+  assert.equal(pausedBy('youtube.com', paused), 'youtube.com');
+  assert.equal(pausedBy('music.youtube.com', paused), 'youtube.com');
+  assert.equal(pausedBy('notyoutube.com', paused), undefined);
+  assert.equal(pausedBy(null, paused), undefined);
+});

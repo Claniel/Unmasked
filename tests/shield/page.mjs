@@ -279,7 +279,11 @@ async function run(name) {
   await test('Global Privacy Control is on', () => check(s.gpc === true, `gpc ${s.gpc}`));
   await test('screen is a common size that fits the window', () => {
     check(s.screen.w >= s.window.w && s.screen.h >= s.window.h, JSON.stringify(s));
-    check(s.screen.aw === s.screen.w && s.screen.ah === s.screen.h && s.screen.depth === 24, JSON.stringify(s.screen));
+    // the room for the taskbar is the same as on the real screen, so it never looks like a headless browser
+    const gap = (size, avail) => (size - avail > 0 && size - avail <= 400 ? size - avail : 0);
+    check(s.screen.w - s.screen.aw === gap(r.screen.w, r.screen.aw) && s.screen.h - s.screen.ah === gap(r.screen.h, r.screen.ah),
+      JSON.stringify({ shield: s.screen, real: r.screen }));
+    check(s.screen.depth === 24, JSON.stringify(s.screen));
   });
   if (r.battery) {
     await test('battery looks like a plugged in computer', () => {

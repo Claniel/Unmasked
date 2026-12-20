@@ -1,9 +1,11 @@
 // Unmasked Shield: settings, the page script registration, privacy headers and the toolbar badge.
 // No data leaves your browser: there is no server, no analytics and no remote code.
-import { acceptLanguage } from './lib.js';
+import { acceptLanguage, PAUSED_BY_DEFAULT, pausedBy } from './lib.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
-const DEFAULTS = { enabled: true, utc: false, paused: [] };
+const DEFAULTS = { enabled: true, utc: false, paused: [], defaults: 0 };
+// Bump this when PAUSED_BY_DEFAULT gets a new site, so updated copies pause it once too.
+const DEFAULTS_VERSION = 1;
 const WEB = ['http://*/*', 'https://*/*'];
 const ALL_TYPES = ['main_frame', 'sub_frame', 'stylesheet', 'script', 'image', 'font', 'object',
   'xmlhttprequest', 'ping', 'csp_report', 'media', 'websocket', 'other'];
@@ -46,8 +48,14 @@ async function updateHeaders(s) {
   const removeRuleIds = [1, 2, 3];
   const addRules = [];
   if (s.enabled) {
+    // A paused site gets its real headers too, both for the page and for everything it loads.
+    const condition = { resourceTypes: ALL_TYPES };
+    if (s.paused.length) {
+      condition.excludedInitiatorDomains = s.paused;
+      condition.excludedRequestDomains = s.paused;
+    }
     const rule = (id, requestHeaders) => ({
-      id, priority: 1, action: { type: 'modifyHeaders', requestHeaders }, condition: { resourceTypes: ALL_TYPES },
+      id, priority: 1, action: { type: 'modifyHeaders', requestHeaders }, condition,
     });
     // Tell every site you do not want to be tracked or sold (legally binding in some places).
     addRules.push(rule(1, [{ header: 'Sec-GPC', operation: 'set', value: '1' }]));
@@ -90,7 +98,7 @@ async function seenOn(tabId) {
 async function badge(tabId, url) {
   const s = await settings();
   const site = siteOf(url);
-  const off = !s.enabled || (site && s.paused.includes(site));
+  const off = !s.enabled || Boolean(pausedBy(site, s.paused));
   const count = (await seenOn(tabId)).length;
   await api.action.setBadgeBackgroundColor({ tabId, color: off ? '#5b6577' : '#3dffa2' });
   if (api.action.setBadgeTextColor) await api.action.setBadgeTextColor({ tabId, color: off ? '#ffffff' : '#07090d' });
@@ -122,7 +130,8 @@ api.runtime.onMessage.addListener((message, sender, reply) => {
       if (typeof message.enabled === 'boolean') change.enabled = message.enabled;
       if (typeof message.utc === 'boolean') change.utc = message.utc;
       if (typeof message.site === 'string' && typeof message.paused === 'boolean') {
-        const others = s.paused.filter((x) => x !== message.site);
+        // Turning a site back on also clears a pause on its parent ("youtube.com" for "music.youtube.com").
+        const others = s.paused.filter((x) => x !== pausedBy(message.site, [x]));
         change.paused = message.paused ? [...others, message.site] : others;
       }
       await api.storage.local.set(change);
@@ -140,5 +149,12 @@ api.tabs.onUpdated.addListener((tabId, info, tab) => {
   if (info.status === 'complete') badge(tabId, tab.url);
 });
 api.tabs.onRemoved.addListener((tabId) => api.storage.session.remove(key(tabId)));
-api.runtime.onInstalled.addListener(() => applySettings());
+// Sites known to break with the Shield start paused, once: if you turn it on for one of them, it stays on.
+async function pauseDefaults() {
+  const s = await settings();
+  if (s.defaults >= DEFAULTS_VERSION) return;
+  const paused = [...new Set([...s.paused, ...Object.keys(PAUSED_BY_DEFAULT)])];
+  await api.storage.local.set({ paused, defaults: DEFAULTS_VERSION });
+}
+api.runtime.onInstalled.addListener(() => pauseDefaults().then(applySettings));
 api.runtime.onStartup.addListener(() => applySettings());

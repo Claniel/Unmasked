@@ -224,6 +224,17 @@ await test('only the Unmasked site learns that the shield is on', async () => {
   await page.goto(`${SITE}/blank`);
   check(await page.evaluate(() => !('unmaskedShield' in window)), 'another site saw the marker');
 });
+await test('YouTube starts paused, page script and headers alike', async () => {
+  const scripts = await worker.evaluate(() => chrome.scripting.getRegisteredContentScripts());
+  const shield = scripts.find((x) => x.id === 'shield');
+  check(shield.excludeMatches.includes('*://*.youtube.com/*') && shield.excludeMatches.includes('*://*.youtube-nocookie.com/*'),
+    JSON.stringify(shield.excludeMatches));
+  const rules = await worker.evaluate(() => chrome.declarativeNetRequest.getDynamicRules());
+  check(rules.length && rules.every((r) => r.condition.excludedRequestDomains?.includes('youtube.com')
+    && r.condition.excludedInitiatorDomains?.includes('youtube.com')), JSON.stringify(rules.map((r) => r.condition)));
+  const state = await worker.evaluate(() => chrome.storage.local.get(null));
+  check(state.defaults === 1, JSON.stringify(state));
+});
 await test('no errors in pages', () => check(!errors.length, errors.join('; ')));
 
 if (process.env.SCREENSHOT) {

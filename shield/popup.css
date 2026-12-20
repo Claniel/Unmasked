@@ -130,6 +130,18 @@ body[data-protected="false"] .icon-off { display: block; }
 .status-text span { overflow: hidden; color: var(--muted); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 body[data-state="ready"] .status-text { animation: fade 0.35s var(--ease) both; }
 
+.hint {
+  margin: 10px 2px 0;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 176, 32, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 176, 32, 0.08);
+  color: #ffd58a;
+  font-size: 12px;
+  animation: fade 0.35s var(--ease) both;
+}
+.hint[hidden] { display: none; }
+
 /* What the page tried to read */
 h2 {
   display: flex;
