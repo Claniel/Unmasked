@@ -4,20 +4,21 @@ import { KINDS } from './lib.js';
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = (id) => document.getElementById(id);
 
+// icon, what the page tried to read, what it got, and the color of that answer
 const WHAT = {
-  canvas: ['🖌️', 'Hidden drawing test', 'randomized'],
-  webgl: ['🧊', '3D drawing test', 'randomized'],
-  audio: ['🔊', 'Silent sound test', 'randomized'],
-  gpu: ['🎮', 'Graphics chip name', 'hidden'],
-  hardware: ['🧠', 'CPU cores and memory', 'common values'],
-  screen: ['🖥️', 'Screen size', 'common size'],
-  languages: ['🗣️', 'Your languages', 'main one only'],
-  battery: ['🔋', 'Battery', 'hidden'],
-  network: ['📶', 'Connection details', 'rounded'],
-  media: ['🎥', 'Cameras and microphones', 'not counted'],
-  storage: ['💾', 'Disk size', 'rounded'],
-  hints: ['📱', 'Phone model and versions', 'hidden'],
-  timezone: ['📍', 'Time zone', 'UTC'],
+  canvas: ['🖌️', 'Hidden drawing test', 'randomized', 'randomized'],
+  webgl: ['🧊', '3D drawing test', 'randomized', 'randomized'],
+  audio: ['🔊', 'Silent sound test', 'randomized', 'randomized'],
+  gpu: ['🎮', 'Graphics chip name', 'hidden', 'hidden'],
+  hardware: ['🧠', 'CPU cores and memory', 'common values', 'blend'],
+  screen: ['🖥️', 'Screen size', 'common size', 'blend'],
+  languages: ['🗣️', 'Your languages', 'main one only', 'blend'],
+  battery: ['🔋', 'Battery', 'hidden', 'hidden'],
+  network: ['📶', 'Connection details', 'rounded', 'blend'],
+  media: ['🎥', 'Cameras and microphones', 'not counted', 'blend'],
+  storage: ['💾', 'Disk size', 'rounded', 'blend'],
+  hints: ['📱', 'Phone model and versions', 'hidden', 'hidden'],
+  timezone: ['📍', 'Time zone', 'UTC', 'blend'],
 };
 
 function siteOf(url) {
@@ -40,7 +41,7 @@ function render(state, site) {
   const protectedHere = state.enabled && site && !state.paused.includes(site);
   document.body.dataset.state = 'ready';
   document.body.dataset.protected = String(Boolean(protectedHere));
-  $('statusTitle').textContent = !site ? 'Works on websites' : protectedHere ? '🛡️ Protected' : state.enabled ? '⏸️ Paused here' : '⏸️ Shield is off';
+  $('statusTitle').textContent = !site ? 'Works on websites' : protectedHere ? 'Protected' : state.enabled ? 'Paused here' : 'Shield is off';
   $('statusSite').textContent = site || 'Open a website to see it work';
   $('siteSwitch').checked = Boolean(protectedHere);
   $('siteSwitch').disabled = !site || !state.enabled;
@@ -49,22 +50,42 @@ function render(state, site) {
 
   const list = $('seen');
   list.replaceChildren();
-  for (const kind of KINDS.filter((k) => state.kinds.includes(k))) {
-    const [icon, label, action] = WHAT[kind];
+  const kinds = KINDS.filter((k) => state.kinds.includes(k));
+  kinds.forEach((kind, i) => {
+    const [icon, label, action, tone] = WHAT[kind];
     const li = document.createElement('li');
-    const b = document.createElement('b');
-    b.textContent = `${icon} ${label}`;
-    const em = document.createElement('em');
-    em.textContent = protectedHere ? `${action} ✓` : 'real value';
-    li.append(b, em);
+    li.style.setProperty('--i', i);
+    const ico = document.createElement('span');
+    ico.className = 'ico';
+    ico.textContent = icon;
+    const name = document.createElement('span');
+    name.className = 'label';
+    name.textContent = label;
+    const result = document.createElement('span');
+    result.className = 'result';
+    result.dataset.kind = tone;
+    result.textContent = protectedHere ? `${action} ✓` : 'real value';
+    li.append(ico, name, result);
     list.append(li);
-  }
-  $('empty').hidden = state.kinds.length > 0;
-  $('empty').textContent = protectedHere || !site ? 'Nothing yet. This page has not tried to fingerprint you.'
+  });
+  $('count').hidden = kinds.length === 0;
+  $('count').textContent = kinds.length;
+  $('empty').hidden = kinds.length > 0;
+  $('emptyText').textContent = protectedHere || !site ? 'Nothing yet. This page has not tried to fingerprint you.'
     : 'The shield is paused on this site, so nothing is changed here.';
+  updateFade();
+}
+
+// Soft fades at the top and bottom of the list while there is more to scroll to.
+function updateFade() {
+  const list = $('seen');
+  $('listWrap').classList.toggle('less', list.scrollTop > 4);
+  $('listWrap').classList.toggle('more', list.scrollHeight - list.scrollTop - list.clientHeight > 4);
 }
 
 async function main() {
+  $('version').textContent = `v${api.runtime.getManifest().version}`;
+  $('seen').addEventListener('scroll', updateFade, { passive: true });
   const tab = await currentTab();
   const site = siteOf(tab?.url);
   let state = await api.runtime.sendMessage({ type: 'state', tabId: tab?.id });
